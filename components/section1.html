@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      /* ---section1 전체 오버레이 --- */
+      .overlay {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+      }
+
+      .overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
+        transition-delay: 0s;
+      }
+
+      /* --- 노란 박스 (가상요소로 추가) --- */
+      /* === 스크롤 영역이 스르륵 올라오고 사라지는 느낌 === */
+      /* --- 스크롤 시각효과 (스르륵 위로 / 아래로 등장) --- */
+
+      /* 기본 상태 (닫힘) */
+      .yellow-box {
+        overflow-y: auto;
+        scroll-behavior: smooth;
+        transform: translateY(1000px);
+        opacity: 0;
+        transition: transform 0.9s cubic-bezier(0.45, 0, 0.55, 1),
+          opacity 0.8s ease;
+      }
+
+      /* 열릴 때: 위로 부드럽게 등장 */
+      .overlay.active .yellow-box {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      /* 닫힐 때: 아래로 스르륵 사라짐 */
+      .overlay.closing .yellow-box {
+        transform: translateY(500px);
+        opacity: 0;
+        transition: transform 0.7s cubic-bezier(0.45, 0, 0.55, 1),
+          opacity 0.6s ease;
+      }
+
+      /* 가상요소: 노란 배경 */
+      .yellow-box::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #cff301;
+        transform: translateY(100%);
+        transition: transform 1s cubic-bezier(0.45, 0, 0.55, 1);
+        z-index: 0;
+      }
+
+      /* active일 때: 노란 박스 위로 올라옴 */
+      .overlay.active .yellow-box::before {
+        transform: translateY(80px);
+      }
+
+      /* --- 내부 content --- */
+      .yellow-box .content-1 {
+        position: relative;
+        z-index: 1;
+        opacity: 0;
+        transform: translateY(100px);
+        transition: opacity 0.7s cubic-bezier(0.45, 0, 0.55, 1),
+          transform 0.8s cubic-bezier(0.45, 0, 0.55, 1);
+        transition-delay: 0.6s; /* 노란 박스가 올라온 뒤에 시작 */
+      }
+
+      /* active일 때: content가 위로 올라옴 */
+      .overlay.active .yellow-box .content-1 {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /*  닫힐 때만 작동 */
+
+      /* 1️ 콘텐츠 먼저 내려감 */
+      .overlay.closingg .yellow-box .content-1 {
+        opacity: 0;
+        transform: translateY(80px);
+        transition-delay: 0s;
+        transition-duration: 0.6s;
+      }
+
+      /* 2️ 노란 배경이 약간 늦게 내려감 */
+      .overlay.closingg .yellow-box::before {
+        transform: translateY(100%);
+        transition-delay: 0.25s; /* 콘텐츠가 사라진 뒤 */
+        transition-duration: 0.75s;
+      }
+
+      /* 3️ 배경 오버레이가 마지막에 사라짐 */
+      .overlay.closingg {
+        opacity: 0;
+        visibility: hidden;
+        transition-delay: 0.5s; /* 노란 박스 내려간 뒤 페이드아웃 */
+      }
+      /* --- lg 이상일 때 오른쪽 → 왼쪽으로 전환 --- */
+      @media (min-width: 1024px) {
+        /* 기본 상태 (닫힘) */
+        .yellow-box {
+          transform: translateX(120px);
+          opacity: 0;
+          overflow-x: hidden;
+        }
+
+        /* 열릴 때: 오른쪽 → 왼쪽 */
+        .overlay.active .yellow-box {
+          transform: translateX(0);
+          opacity: 1;
+        }
+
+        /* 닫힐 때: 다시 오른쪽으로 사라짐 */
+        .overlay.closingg .yellow-box {
+          transform: translateX(120px);
+          opacity: 0;
+        }
+
+        /* 노란 배경도 동일하게 방향 전환 */
+        .yellow-box::before {
+          transform: translateX(100%);
+        }
+
+        .overlay.active .yellow-box::before {
+          transform: translateX(0);
+        }
+
+        .overlay.closingg .yellow-box::before {
+          transform: translateX(100%);
+        }
+
+        /* 내부 콘텐츠는 살짝 오른쪽에서 들어오는 느낌으로 */
+        .yellow-box .content-1 {
+          transform: translateX(100px);
+        }
+
+        .overlay.active .yellow-box .content-1 {
+          transform: translateX(0);
+        }
+
+        .overlay.closingg .yellow-box .content-1 {
+          transform: translateX(100px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!--contact 클릭시 나오는 overlayer-->
+    <div
+      class="fixed top-0 left-0 right-0 w-full h-full bg-black/30 z-30 overlay pointer-events-none transition-opacity duration-500 opacity-0"
+    >
+      <div
+        class="lg:right-0 lg:w-3/4 fixed top-0 w-full h-full overflow-y-auto yellow-box transition-opacity duration-500"
+      >
+        <div
+          class="px-3 pt-3 pb-40 mt-[10vh] lg:mt-0 bg-[#cff301] w-full min-h-screen z-30 body-text text-black inset-0 content-1"
+        >
+          <!--닫기 버튼-->
+          <div
+            class="w-14 h-14 closeBtn flex items-center justify-end ml-auto sticky top-3 bg-[#cff301]"
+          >
+            <button class="w-7 h-7 flex items-end justify-end cursor-pointer">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                width="40"
+                height="40"
+              >
+                <path
+                  d="M3 3 L21 21 M21 3 L3 21"
+                  stroke="black"
+                  stroke-width="9"
+                  stroke-linecap="butt"
+                />
+              </svg>
+            </button>
+          </div>
+          <!--get in touch-->
+          <div class="w-full h-fit pb-10">
+            <div>
+              <h3
+                class="hero-heading break-keep font-black text-squash text-6xl max-w-[38rem] xl:max-w-full lg:text-8xl"
+              >
+                get in touch
+              </h3>
+              <p class="pt-8 text-lg leading-6 w-full break-keep">
+                We make it easy to start the right conversation at NITEX.
+                Whether you’re requesting a quote, booking a demo, exploring an
+                investment or simply curious about how we work, this form routes
+                you directly to the team best equipped to help. We’ll typically
+                get back to you within 24 hours.
+              </p>
+            </div>
+          </div>
+
+          <form id="contactForm" class="lg:flex flex-none w-full h-full">
+            <!--form area -1 -->
+            <div class="basis-1/2">
+              <div class="mb-16 h-fit">
+                <div>
+                  <p
+                    class="hero-heading text-2xl mb-6 break-keep tracking-tight text-squash"
+                  >
+                    WHAT WOULD YOU LIKE TO DO
+                  </p>
+                  <div
+                    class="flex flex-wrap w-full text-sm gap-x-2 gap-y-3 tracking-wide"
+                  >
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="demo"
+                        class="peer sr-only"
+                      />
+                      <label for="demo" class="radio-label">BOOK A DEMO</label>
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="lab"
+                        class="peer sr-only"
+                      />
+                      <label for="lab" class="radio-label"
+                        >VISIT A DESIGN LAB</label
+                      >
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="supplier"
+                        class="peer sr-only"
+                      />
+                      <label for="supplier" class="radio-label"
+                        >SHARE A SUPPLIER INQUIRY</label
+                      >
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="quote"
+                        class="peer sr-only"
+                      />
+                      <label for="quote" class="radio-label"
+                        >REQUEST A QUOTE</label
+                      >
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="role"
+                        class="peer sr-only"
+                      />
+                      <label for="role" class="radio-label"
+                        >LEARN ABOUT A ROLE</label
+                      >
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="invest"
+                        class="peer sr-only"
+                      />
+                      <label for="invest" class="radio-label"
+                        >EXPLORE AN INVESTMENT</label
+                      >
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="question"
+                        class="peer sr-only"
+                      />
+                      <label for="question" class="radio-label"
+                        >ASK A GENERAL QUESTION</label
+                      >
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="other"
+                        class="peer sr-only"
+                      />
+                      <label for="other" class="radio-label">OTHER</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!--form area -2 -->
+              <div class="mb-16 h-fit">
+                <div>
+                  <p
+                    class="hero-heading text-2xl mb-6 break-keep tracking-tight text-squash"
+                  >
+                    I'm contacting you as
+                  </p>
+
+                  <div
+                    class="flex flex-wrap w-full text-sm gap-x-2 gap-y-3 tracking-wide"
+                  >
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="brand"
+                        class="peer sr-only"
+                      />
+                      <label for="brand" class="radio-label-2">brand</label>
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="investor"
+                        class="peer sr-only"
+                      />
+                      <label for="investor" class="radio-label-2"
+                        >investor</label
+                      >
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="talent"
+                        class="peer sr-only"
+                      />
+                      <label for="talent" class="radio-label-2">talent</label>
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="factory"
+                        class="peer sr-only"
+                      />
+                      <label for="factory" class="radio-label-2">factory</label>
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="press"
+                        class="peer sr-only"
+                      />
+                      <label for="press" class="radio-label-2">press</label>
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="general"
+                        class="peer sr-only"
+                      />
+                      <label for="general" class="radio-label-2">general</label>
+                    </div>
+
+                    <div class="relative">
+                      <input
+                        type="radio"
+                        name="option"
+                        id="other-1"
+                        class="peer sr-only"
+                      />
+                      <label for="other-1" class="radio-label-2">other</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!--form about you area-->
+            <div class="h-fit relative basis-1/2">
+              <div class="flex flex-col gap-6">
+                <p
+                  class="hero-heading text-2xl break-keep tracking-tight text-squash"
+                >
+                  about you
+                </p>
+                <!--full name-->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="full-nameFull name">
+                    <span class="text-sm">full name (required)</span>
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    id="full-nameFull name"
+                    class="input-border"
+                  />
+                </div>
+
+                <!--work email-->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="emailWork email">
+                    <span class="text-sm">Work email (Required)</span>
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    id="emailWork email"
+                    class="input-border"
+                  />
+                </div>
+
+                <!--phone numer-->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="phone">
+                    <span class="text-sm">Phone number (Optional)</span>
+                  </label>
+                  <input required type="tel" id="phone" class="input-border" />
+                </div>
+
+                <!--company-->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="companyCompany">
+                    <span class="text-sm">Company (Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="companyCompany company"
+                    class="input-border"
+                    required
+                  />
+                </div>
+
+                <!--Country 버튼 셀렉트-->
+                <div
+                  class="countryBtn flex flex-col uppercase gap-2 tracking-wide"
+                >
+                  <label>
+                    <span class="text-sm">Country (Optional) </span>
+                  </label>
+                  <div class="w-full">
+                    <button
+                      type="button"
+                      class="flex items-center select-btn p-3 w-full"
+                    >
+                      <span class="flex justify-between w-full items-center">
+                        <span
+                          class="text-sm uppercase -tracking-normal text-[#11111193]"
+                          >Select a country</span
+                        >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          width="22"
+                          height="20"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="inline-block ml-1"
+                        >
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                      </span>
+                    </button>
+
+                    <!-- 드롭다운 리스트 -->
+                    <div
+                      id="countryList"
+                      class="absolute z-10 left-0 mt-2 w-[calc(100%-1px)] overflow-auto bg-white ring-1 ring-black/50 focus:outline-hidden hidden"
+                    >
+                      <ul class="max-h-56 [&_li]:p-3 text-sm"></ul>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- message -->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="message">
+                    <span class="text-sm">Message (Optional)</span>
+                  </label>
+                  <textarea
+                    id="message"
+                    class="input-border h-28 resize-none"
+                    placeholder="Write your message here..."
+                    required
+                  ></textarea>
+                </div>
+              </div>
+
+              <!--checkbox-container-->
+              <div class="py-6 w-full h-fit">
+                <input required id="accepted" type="checkbox" class="sr-only" />
+                <label for="accepted" class="flex items-center text-xs gap-3">
+                  <!--  바깥 네모 -->
+                  <div
+                    class="relative outline outline-black size-4 flex-shrink-0 flex items-center justify-center"
+                  >
+                    <!-- 안쪽 네모 (기본 숨김) -->
+                    <div class="inner absolute w-2.5 h-2.5 bg-black"></div>
+                  </div>
+                  I agree to be contacted by nitex and have my information
+                  shared with the relevant team.
+                </label>
+              </div>
+
+              <div class="w-full h-full">
+                <button
+                  class="flex items-center justify-normal bg-black text-[#cff301] p-3 uppercase text-sm cursor-pointer"
+                >
+                  send message
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!--success-->
+          <div class="pt-11 hidden success">
+            <h3 class="hero-heading text-4xl">thank you</h3>
+            <p class="pt-5 text-lg leading-6 tracking-tight">
+              We have received your request. We’ll be in touch soon!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--section1 area-->
+    <div class="w-full h-screen relative">
+      <!--img area-->
+      <div class="relative h-full w-full">
+        <img
+          src="https://cdn.sanity.io/images/qe6uzeuy/production/6246c5661ae188f96a7c4d7ef703ae004f94766f-4000x3279.jpg?auto=format&dpr=1&fm=webp&q=70&w=4000&h=3279&rect=0,0,4000,3279&fp-x=0.5&fp-y=0.5 1x, https://cdn.sanity.io/images/qe6uzeuy/production/6246c5661ae188f96a7c4d7ef703ae004f94766f-4000x3279.jpg?auto=format&dpr=1&fm=webp&q=70&w=8000&h=6558&rect=0,0,4000,3279&fp-x=0.5&fp-y=0.5 2x"
+          alt="main"
+          class="object-cover w-full h-full"
+        />
+        <!--main text-->
+        <div class="absolute w-full top-0">
+          <div
+            class="pt-32 pb-6 flex flex-col items-center justify-center text-center"
+          >
+            <div class="pb-6 flex w-full items-center justify-center text-sm">
+              <span class="mr-2">[01]</span>
+              <span class="uppercase">Get in touch</span>
+            </div>
+            <div class="mx-auto max-w-[30em] lg:max-w-full">
+              <h3
+                class="text-7xl font-black break-keep hero-heading lg:text-[150px] max-w-full"
+              >
+                LET'S HAVE A TALK
+              </h3>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!--context text-->
+      <div class="absolute bottom-0 w-full body-text">
+        <div
+          class="tracking-[-0.7px] flex flex-col w-[315px] ml-auto p-4 bg-[#cff301]"
+        >
+          <div class="text-black">
+            <div class="text-lg leading-6">
+              <p>
+                Whether you’re a brand ready to scale faster, a business seeking
+                tomorrow’s fashion-tech leaders, or a creative talent eager to
+                join a purpose-driven team—let’s connect.
+              </p>
+            </div>
+
+            <div class="text-[15px] pt-7 body-text font-normal leading-[22px]">
+              <p>Request a demo</p>
+              <p>Explore partnerships</p>
+              <p>Discover career opportunities</p>
+            </div>
+
+            <div class="mt-32 font-medium w-full flex">
+              <a href="#" class="logo-group flex w-full">
+                <!-- 네모 + 텍스트 그룹 -->
+                <div
+                  class="contactText flex items-center gap-2 transition-transform duration-300 group-hover:translate-x-2"
+                >
+                  <div class="logomark"></div>
+                  <span class="uppercase text-sm tracking-tight"
+                    >Contact us</span
+                  >
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

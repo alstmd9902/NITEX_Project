@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title></title>
+    <link rel="stylesheet" href="./style/style.output.css" />
+    <link rel="stylesheet" href="./style/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@900&family=Satoshi:wght@800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  </head>
+
+  <body class="bg-black text-white">
+    <!--  형광 평행사변형 애니메이션 -->
+    <!-- <div
+      id="shapeOverlay"
+      class="fixed inset-0 flex items-center justify-center z-10 bg-transparent opacity-0"
+    >
+      <svg
+        id="shape"
+        viewBox="-60 -60 120 120"
+        xmlns="http://www.w3.org/2000/svg"
+        class="w-[120px] h-[120px]"
+      >
+        <polygon points="-40,-20 40,-20 20,40 -60,40" fill="#E6FF00" />
+      </svg>
+    </div> -->
+
+    <!--  실제 콘텐츠 class="opacity-0 pointer-events-none"-->
+    <header id="header"></header>
+    <main id="main"></main>
+    <section id="section1"></section>
+    <section id="section2"></section>
+    <section id="section3"></section>
+    <footer id="footer" class="opacity-0 pointer-events-none"></footer>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

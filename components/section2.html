@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      /* ---section2 전체 오버레이 --- */
+      .overlayer {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+        transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+      }
+
+      .overlayer.active {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
+        transition-delay: 0s;
+      }
+
+      /* --- 노란 박스 (가상요소로 추가) --- */
+      /* === 스크롤 영역이 스르륵 올라오고 사라지는 느낌 === */
+      /* --- 스크롤 시각효과 (스르륵 위로 / 아래로 등장) --- */
+
+      /* 기본 상태 (닫힘) */
+      .yellow-box-1 {
+        overflow-y: auto;
+        scroll-behavior: smooth;
+
+        transform: translateY(50px);
+        opacity: 0;
+        transition: transform 0.9s cubic-bezier(0.45, 0, 0.55, 1),
+          opacity 0.8s ease;
+      }
+
+      /* 열릴 때: 위로 부드럽게 등장 */
+      .overlayer.active .yellow-box-1 {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      /* 닫힐 때: 아래로 스르륵 사라짐 */
+      .overlayer.closing .yellow-box-1 {
+        transform: translateY(40px);
+        opacity: 0;
+        transition: transform 0.7s cubic-bezier(0.45, 0, 0.55, 1),
+          opacity 0.6s ease;
+      }
+
+      /* 가상요소: 노란 배경 */
+      .yellow-box-1::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #cff301;
+        transform: translateY(100%);
+        transition: transform 1s cubic-bezier(0.45, 0, 0.55, 1);
+        z-index: 0;
+      }
+
+      /* active일 때: 노란 박스 위로 올라옴 */
+      .overlayer.active .yellow-box-1::before {
+        transform: translateY(80px);
+      }
+
+      /* --- 내부 content --- */
+      .yellow-box-1 .content {
+        position: relative;
+        z-index: 1;
+        opacity: 0;
+        transform: translateY(100px);
+        transition: opacity 0.7s cubic-bezier(0.45, 0, 0.55, 1),
+          transform 0.8s cubic-bezier(0.45, 0, 0.55, 1);
+        transition-delay: 0.6s; /* 노란 박스가 올라온 뒤에 시작 */
+      }
+
+      /* active일 때: content가 위로 올라옴 */
+      .overlayer.active .yellow-box-1 .content {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /*  닫힐 때만 작동 */
+
+      /* 1️ 콘텐츠 먼저 내려감 */
+      .overlayer.closing .yellow-box-1 .content {
+        opacity: 0;
+        transform: translateY(80px);
+        transition-delay: 0s;
+        transition-duration: 0.6s;
+      }
+
+      /* 2️ 노란 배경이 약간 늦게 내려감 */
+      .overlayer.closing .yellow-box-1::before {
+        transform: translateY(100%);
+        transition-delay: 0.25s; /* 콘텐츠가 사라진 뒤 */
+        transition-duration: 0.75s;
+      }
+
+      /* 3️ 배경 오버레이가 마지막에 사라짐 */
+      .overlayer.closing {
+        opacity: 0;
+        visibility: hidden;
+        transition-delay: 0.5s; /* 노란 박스 내려간 뒤 페이드아웃 */
+      }
+
+      /* --- lg 이상일 때 오른쪽 → 왼쪽으로 전환 --- */
+      @media (min-width: 1024px) {
+        /* 기본 상태 (닫힘) */
+        .yellow-box-1 {
+          transform: translateX(120px);
+          opacity: 0;
+          overflow-x: hidden;
+        }
+
+        /* 열릴 때: 오른쪽 → 왼쪽 */
+        .overlayer.active .yellow-box-1 {
+          transform: translateX(0);
+          opacity: 1;
+        }
+
+        /* 닫힐 때: 다시 오른쪽으로 사라짐 */
+        .overlayer.closing .yellow-box-1 {
+          transform: translateX(120px);
+          opacity: 0;
+        }
+
+        /* 노란 배경도 동일하게 방향 전환 */
+        .yellow-box-1::before {
+          transform: translateX(100%);
+        }
+
+        .overlayer.active .yellow-box-1::before {
+          transform: translateX(0);
+        }
+
+        .overlayer.closing .yellow-box-1::before {
+          transform: translateX(100%);
+        }
+
+        /* 내부 콘텐츠는 살짝 오른쪽에서 들어오는 느낌으로 */
+        .yellow-box-1 .content {
+          transform: translateX(100px);
+        }
+
+        .overlayer.active .yellow-box-1 .content {
+          transform: translateX(0);
+        }
+
+        .overlayer.closing .yellow-box-1 .content {
+          transform: translateX(100px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!--contact 클릭시 나오는 overlayer-->
+    <div
+      class="fixed top-0 left-0 right-0 w-full h-full bg-black/30 z-30 overlayer pointer-events-none transition-opacity duration-500 opacity-0"
+    >
+      <div
+        class="lg:right-0 lg:w-3/4 fixed top-0 w-full h-full overflow-y-auto yellow-box-1 transition-opacity duration-500"
+      >
+        <div
+          class="px-3 pt-3 pb-40 lg:mt-0 mt-[10vh] bg-[#cff301] w-full min-h-screen z-30 body-text text-black inset-0 content"
+        >
+          <!--닫기 버튼-->
+          <div
+            class="closeBtn flex items-center justify-end ml-auto sticky top-4 z-10 bg-[#cff301] w-14 h-14"
+          >
+            <button class="w-7 h-7 flex items-end justify-end cursor-pointer">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                width="40"
+                height="40"
+              >
+                <path
+                  d="M3 3 L21 21 M21 3 L3 21"
+                  stroke="black"
+                  stroke-width="9"
+                  stroke-linecap="butt"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <!--BOOK AN ONLINE DEMO-->
+          <div class="w-full h-fit pb-10">
+            <div>
+              <h3
+                class="hero-heading break-keep font-black text-squash text-6xl max-w-[38em] xl:max-w-full lg:text-8xl"
+              >
+                BOOK AN ONLINE DEMO
+              </h3>
+              <p class="pt-8 text-lg leading-6 tracking-[-1.1px]">
+                Want to see what Nitex can do for your business? Select your
+                preferred day and we’ll be in touch to confirm a time that works
+                for you. The demo only take around 20 minutes.
+              </p>
+            </div>
+          </div>
+
+          <form
+            id="contactForm "
+            class="lg:gap-4 lg:flex flex-none w-full h-full"
+          >
+            <!--form area -1 -->
+            <div>
+              <div class="mb-16 h-fit basis-1/2">
+                <div>
+                  <p class="hero-heading text-2xl mb-6 break-keep text-squash">
+                    select preferred date
+                  </p>
+
+                  <!--달력-->
+                  <div
+                    class="h-fit p-4 flex items-center justify-center outline outline-black max-w-[346px]"
+                  >
+                    <div class="flex flex-col gap-4 w-full">
+                      <!--달력 header-->
+
+                      <div class="flex justify-between items-center w-full">
+                        <!--왼쪽 버튼-->
+                        <button
+                          id="prevMonth"
+                          class="flex items-center justify-center h-[38px] w-[38px] sm:h-[46px] sm:w-[47px] hover:opacity-70 transition"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 26 32"
+                            class="size-5"
+                            fill="black"
+                          >
+                            <g transform="scale(-1,1) translate(-26,0)">
+                              <path
+                                d="M 0.078125 20.4557 V 11.565 H 7.74893 C 9.96126 11.565 10.933 11.6478 12.5044 11.8752 L 12.6698 11.3583 C 11.2225 10.6553 10.5402 10.3245 9.40301 9.68353 L 8.70002 9.29069 V 0.027832 L 25.9231 15.2661 V 16.6927 L 8.70002 31.9723 V 22.7508 L 9.40301 22.3579 C 10.5402 21.717 11.2225 21.3655 12.6698 20.6832 L 12.5044 20.1663 C 10.933 20.3937 9.96126 20.4557 7.74893 20.4557 H 0.078125 Z"
+                              />
+                            </g>
+                          </svg>
+                        </button>
+
+                        <!--월/년도 텍스트-->
+                        <span
+                          id="monthYear"
+                          class="font-['DM_Mono'] text-sm uppercase select-none h-[38px] sm:h-[46px] flex items-center justify-center"
+                        ></span>
+
+                        <!--오른쪽 버튼-->
+                        <button
+                          id="nextMonth"
+                          class="flex items-center justify-center h-[38px] w-[38px] sm:h-[46px] sm:w-[47px] hover:opacity-70 transition"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            viewBox="0 0 26 32"
+                            fill="black"
+                            class="size-5"
+                          >
+                            <path
+                              d="M 0.078125 20.4557 V 11.565 H 7.74893 C 9.96126 11.565 10.933 11.6478 12.5044 11.8752 L 12.6698 11.3583 C 11.2225 10.6553 10.5402 10.3245 9.40301 9.68353 L 8.70002 9.29069 V 0.027832 L 25.9231 15.2661 V 16.6927 L 8.70002 31.9723 V 22.7508 L 9.40301 22.3579 C 10.5402 21.717 11.2225 21.3655 12.6698 20.6832 L 12.5044 20.1663 C 10.933 20.3937 9.96126 20.4557 7.74893 20.4557 H 0.078125 Z"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+
+                      <!--요일-->
+                      <div
+                        class="w-full grid grid-cols-7 gap-1 text-sm uppercase [&_span]:flex [&_span]:items-center [&_span]:justify-center [&_span]:h-[38px] [&_span]:w-[38px] sm:[&_span]:h-[46px] sm:[&_span]:w-[47px] [&_span]:font-['DM_Mono']"
+                      >
+                        <span>Mo</span>
+                        <span>Tu</span>
+                        <span>We</span>
+                        <span>Th</span>
+                        <span>Fr</span>
+                        <span>Sa</span>
+                        <span>Su</span>
+                      </div>
+
+                      <!--날짜들-->
+                      <div
+                        id="calendarDays"
+                        class="grid grid-cols-7 gap-2 justify-center items-center w-full font-['DM_Mono'] text-sm"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!--form about you area-->
+            <div class="h-fit relative basis-1/2">
+              <div class="flex flex-col gap-6">
+                <p
+                  class="hero-heading text-2xl break-keep tracking-tight text-squash"
+                >
+                  about you
+                </p>
+                <!--full name-->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="full-nameFull name">
+                    <span class="text-sm">full name (required)</span>
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    id="full-nameFull name"
+                    class="input-border"
+                  />
+                </div>
+
+                <!--work email-->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="emailWork email">
+                    <span class="text-sm">Work email (Required)</span>
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    id="emailWork email"
+                    class="input-border"
+                  />
+                </div>
+
+                <!--phone numer-->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="phone">
+                    <span class="text-sm">Phone number (Optional)</span>
+                  </label>
+                  <input required type="tel" id="phone" class="input-border" />
+                </div>
+
+                <!--company-->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="companyCompany">
+                    <span class="text-sm">Company (Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="companyCompany company"
+                    class="input-border"
+                    required
+                  />
+                </div>
+
+                <!--Country 버튼 셀렉트-->
+                <div
+                  class="countryBtn flex flex-col uppercase gap-2 tracking-wide"
+                >
+                  <label>
+                    <span class="text-sm">Country (Optional) </span>
+                  </label>
+                  <div class="w-full">
+                    <button
+                      type="button"
+                      class="flex items-center select-btn p-3 w-full"
+                    >
+                      <span class="flex justify-between w-full items-center">
+                        <span
+                          class="text-sm uppercase -tracking-normal text-[#11111193]"
+                          >Select a country</span
+                        >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          width="22"
+                          height="20"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          class="inline-block ml-1"
+                        >
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                      </span>
+                    </button>
+
+                    <!-- 드롭다운 리스트 -->
+                    <div
+                      id="countryList"
+                      class="absolute z-10 left-0 mt-2 w-[calc(100%-1px)] overflow-auto bg-white ring-1 ring-black/50 focus:outline-hidden hidden"
+                    >
+                      <ul class="max-h-56 [&_li]:p-3 text-sm"></ul>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- message -->
+                <div class="flex flex-col uppercase gap-2 tracking-wide">
+                  <label for="message">
+                    <span class="text-sm">Message (Optional)</span>
+                  </label>
+                  <textarea
+                    id="message"
+                    class="input-border h-28 resize-none"
+                    placeholder="Write your message here..."
+                    required
+                  ></textarea>
+                </div>
+              </div>
+
+              <!--checkbox-container-->
+              <div class="py-6 w-full h-fit">
+                <input
+                  required
+                  id="acceptedd"
+                  type="checkbox"
+                  class="sr-only"
+                />
+                <label for="acceptedd" class="flex items-center text-xs gap-3">
+                  <!--  바깥 네모 -->
+                  <div
+                    class="relative outline outline-black size-4 flex-shrink-0 flex items-center justify-center"
+                  >
+                    <!-- 안쪽 네모 (기본 숨김) -->
+                    <div class="inner-1 absolute w-2.5 h-2.5 bg-black"></div>
+                  </div>
+                  I agree to be contacted by nitex and have my information
+                  shared with the relevant team.
+                </label>
+              </div>
+
+              <div class="w-full h-full">
+                <button
+                  class="flex items-center justify-normal bg-black text-[#cff301] p-3 uppercase text-sm cursor-pointer"
+                >
+                  send message
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!--success-->
+          <div class="pt-11 hidden success">
+            <h3 class="hero-heading text-4xl">thank you</h3>
+            <p class="pt-5 text-lg leading-6 tracking-tight">
+              We have received your request. We’ll be in touch soon!
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--section2-->
+    <div class="w-full h-full xl:flex-row flex flex-col">
+      <img
+        src="https://cdn.sanity.io/images/qe6uzeuy/production/8cbf65586ebb27f1fed148605e28bda86c3fba3c-1440x1800.jpg?auto=format&dpr=1&fm=webp&q=70&w=614"
+        alt=""
+        class="w-full h-full"
+      />
+
+      <!--section2 title get a demo-->
+      <div
+        class="section2-title bg-white w-full text-black flex flex-col justify-between"
+      >
+        <!-- 상단 영역 -->
+        <div class="px-3 pt-[60px] pb-10">
+          <div class="flex w-full items-center text-sm">
+            <span class="mr-2">[02]</span>
+            <span class="uppercase">Get a demo</span>
+          </div>
+
+          <div
+            class="hero-heading leading-none font-black text-[56px] break-keep w-full lg:text-7xl xl:max-w-[10em] max-w-[8em] pb-10 text-squash"
+          >
+            <h3 class="max-w-full w-full">SEE THE NITEX PLATFORM IN ACTION</h3>
+          </div>
+        </div>
+
+        <!-- 하단 영역 -->
+        <div class="flex flex-col justify-end xl:ml-auto xl:w-1/2">
+          <div class="px-3 pb-10">
+            <p class="body-text tracking-tighter text-lg pb-7">
+              Curious how NITEX unites trend forecasting, design prototyping,
+              sourcing and delivery into one seamless system? Book a
+              personalized demo and our experts will guide you through every
+              step—from concept to market-ready production.
+            </p>
+          </div>
+        </div>
+
+        <!-- book a demo -->
+        <div
+          class="xl:sticky xl:w-1/2 xl:ml-auto bottom-0 w-full bg-[#cff301] p-4 z-20 bookDemoBtn"
+        >
+          <button
+            class="uppercase text-sm flex items-center justify-start gap-2 font-medium"
+          >
+            <span class="logomark"></span>
+            <span>book a demo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

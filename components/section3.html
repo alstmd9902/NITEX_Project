@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <!--section3 area-->
+    <div class="bg-[#e6e6e6e6] w-full h-full text-black">
+      <!--section title-->
+      <div
+        class="px-3 pt-[100px] pb-10 flex flex-col justify-center items-center"
+      >
+        <div class="w-full text-sm text-center">
+          <span class="mr-2">[03]</span>
+          <span class="uppercase">Book lab visit</span>
+        </div>
+        <!---->
+        <div
+          class="hero-heading leading-none font-black text-[56px] break-keep w-full lg:text-7xl max-w-[10em] pb-10 text-squash"
+        >
+          <h3 class="max-w-full w-full text-center">
+            Visit one of our Design labs
+          </h3>
+        </div>
+      </div>
+
+      <!--이미지 슬라이드 영역-->
+      <div class="w-full relative">
+        <!--이미지슬라이드방향-->
+        <div class="absolute top-0 w-full slideBtn z-10">
+          <div class="flex justify-between w-full">
+            <!--왼쪽 버튼-->
+            <button
+              id="prev"
+              class="flex items-center justify-center h-10 w-10 transition bg-white"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 26 32"
+                class="size-6"
+                fill="black"
+              >
+                <g transform="scale(-1,1) translate(-26,0)">
+                  <path
+                    d="M 0.078125 20.4557 V 11.565 H 7.74893 C 9.96126 11.565 10.933 11.6478 12.5044 11.8752 L 12.6698 11.3583 C 11.2225 10.6553 10.5402 10.3245 9.40301 9.68353 L 8.70002 9.29069 V 0.027832 L 25.9231 15.2661 V 16.6927 L 8.70002 31.9723 V 22.7508 L 9.40301 22.3579 C 10.5402 21.717 11.2225 21.3655 12.6698 20.6832 L 12.5044 20.1663 C 10.933 20.3937 9.96126 20.4557 7.74893 20.4557 H 0.078125 Z"
+                  />
+                </g>
+              </svg>
+            </button>
+
+            <!--오른쪽 버튼-->
+            <button
+              id="next"
+              class="flex items-center justify-center h-10 w-10 transition bg-white"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 26 32"
+                fill="black"
+                class="size-6"
+              >
+                <path
+                  d="M 0.078125 20.4557 V 11.565 H 7.74893 C 9.96126 11.565 10.933 11.6478 12.5044 11.8752 L 12.6698 11.3583 C 11.2225 10.6553 10.5402 10.3245 9.40301 9.68353 L 8.70002 9.29069 V 0.027832 L 25.9231 15.2661 V 16.6927 L 8.70002 31.9723 V 22.7508 L 9.40301 22.3579 C 10.5402 21.717 11.2225 21.3655 12.6698 20.6832 L 12.5044 20.1663 C 10.933 20.3937 9.96126 20.4557 7.74893 20.4557 H 0.078125 Z"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <ul
+          class="flex overflow-hidden [&>li]:w-[80vw] [&>li]:lg:w-[28vw] [&>li]:flex-shrink-0 [&_img]:h-full [&>li]:relative imgSlide"
+        >
+          <li>
+            <img
+              src="https://cdn.sanity.io/images/qe6uzeuy/production/2fca7c0ed35d2528b77ed8da9a697c8e72d4707c-1600x2160.jpg?auto=format&dpr=1&fm=webp&q=70&w=512"
+              alt="1"
+            />
+            <div
+              class="absolute right-0 bottom-0 bg-[#cff301] p-4 w-[80%] max-lg:w-[66%] xl:w-1/2"
+            >
+              <div class="flex flex-col aspect-[4/5]">
+                <h3 class="hero-heading text-[20px] uppercase">dhaka</h3>
+                <p class="pt-5 tracking-[-0.77px] leading-6 body-text">
+                  House 7, Road 7, Gulshan-1, Dhaka-1212<br />Bangladesh
+                </p>
+              </div>
+              <div class="logo-group">
+                <div
+                  class="flex items-center gap-2 transition-transform duration-300 group-hover:translate-x-2 uppercase text-sm w-full mt-auto"
+                >
+                  <div class="logomark"></div>
+                  <span>Book visit</span>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li>
+            <img
+              src="https://cdn.sanity.io/images/qe6uzeuy/production/9f7101d476644094d03a99214c9f70bc6ad30170-1736x2160.jpg?auto=format&dpr=1&fm=webp&q=70&w=384&rect=0,0,1736,2160&fp-x=0.45478725958628136&fp-y=0.5"
+              alt="1"
+            />
+          </li>
+          <li>
+            <img
+              src="https://cdn.sanity.io/images/qe6uzeuy/production/ede601bd28ec93f769774ed46ef99cc468e3ec73-1736x2160.jpg?auto=format&dpr=1&fm=webp&q=70&w=384"
+              alt="1"
+            />
+          </li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>

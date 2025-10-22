@@ -1,0 +1,130 @@
+body {
+  font-family: "DM Mono", monospace;
+  position: realtive;
+}
+
+.calendar-date {
+  font-family: "DM Mono", monospace;
+  font-weight: 400;
+}
+
+.hero-heading {
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.body-text {
+  font-family: "Inter", sans-serif;
+}
+
+.text-squash {
+  display: inline-block; /* transform 적용 위해 */
+  transform: scaleY(0.8); /* 1보다 작으면 눌림, 1보다 크면 늘어남 */
+  transform-origin: center; /* 기준점을 중앙으로 */
+}
+
+.logo-group {
+  display: inline-block;
+}
+
+/*main 노란박스 안에 contact 검정네모 */
+.logomark {
+  height: 0.5lh;
+  width: 0.75rem;
+  /* background-color: currentColor; */
+  background-color: black;
+  transform: skewX(-20deg);
+  transition: all 0.2s ease;
+}
+
+/* group-hover:w-7 효과 */
+.logo-group:hover .logomark {
+  width: 1.75rem;
+}
+
+/* 공통 라벨 스타일 */
+.radio-label {
+  display: block;
+  outline: 1px solid black;
+  padding: 0.75rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.1s ease;
+}
+
+/* 클릭(선택) 시 효과 */
+input[type="radio"]:checked + .radio-label {
+  background-color: black;
+  color: #cff301;
+}
+
+/*두번째 radio-label*/
+.radio-label-2 {
+  display: block;
+  outline: 1px solid black;
+  padding: 0.75rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.1s ease;
+}
+
+/* 클릭(선택) 시 효과 */
+input[type="radio"]:checked + .radio-label-2 {
+  background-color: black;
+  color: #cff301;
+}
+
+/* 기본 input 스타일 */
+.input-border {
+  padding: 0.75rem;
+  outline: 1px solid black;
+  border: none;
+  border-radius: 0;
+  width: 100%;
+}
+
+/* 클릭 시 (focus 상태) */
+.input-border:focus {
+  outline: 2px solid #0047b3;
+  box-shadow: 0 0 0 3px white;
+  border-radius: 4px;
+  outline-offset: 0;
+}
+
+/* 기본 상태 */
+.select-btn {
+  outline: 1px solid black;
+  transition: all 0.25s ease;
+  border-radius: 0;
+}
+
+/* blur 시(포커스 해제) 추가 효과 */
+.select-btn.blur-effect {
+  outline: 2px solid #0056ff;
+  transition: outline-color 0.4s ease;
+}
+
+/* form 안에 agree 체크되었을 때 내부 네모 표시 */
+.inner {
+  opacity: 0;
+  transform: skewX(-20deg);
+}
+
+/* 체크 시 활성화 */
+#accepted:checked + label .inner {
+  opacity: 1;
+  transform: scale(0.8) skewX(-20deg);
+}
+
+.inner-1 {
+  opacity: 0;
+  transform: skewX(-20deg) scale(0.6);
+}
+
+/* 체크 시 */
+#acceptedd:checked + label .inner-1 {
+  opacity: 1;
+  transform: skewX(-20deg) scale(0.8);
+}
